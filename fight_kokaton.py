@@ -123,11 +123,11 @@ class Beam:
             self.rct.centery = bird.rct.centery
             self.rct.left = bird.rct.right
             self.vx, self.vy = bird.dire
-            angle = math.degrees(math.atan2(-self.vy, self.vx))
-            self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), angle, 1.0)
+            angle = math.degrees(math.atan2(-self.vy, self.vx))  # 直交座標(x, -y)から極座標の角度Θへ変換し、弧度法から度数法へ変換。その後rotozoomで回転
+            self.img = pg.transform.rotozoom(pg.image.load("fig/beam.png"), angle, 1.0) 
             self.rct = self.img.get_rect()
             self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx / 5
-            self.rct.centery = bird.rct.centery + bird.rct.height * self.vy / 5
+            self.rct.centery = bird.rct.centery + bird.rct.height * self.vy / 5  # こうかとんのrctのwidthとheightおよび向いている方向を考慮した初期配置
 
     def update(self, screen: pg.Surface):
         if check_bound(self.rct) == (True, True):
@@ -166,7 +166,13 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 class Score:
+    """
+    スコアに関するクラス
+    """
     def __init__(self, screen: pg.Surface):
+        """
+        引数に基づき文字列Surfaceを作成
+        """
         self.fonto = pg.font.Font(None, 50)
         self.color = (0, 0, 255)
         self.score = 0
@@ -174,11 +180,21 @@ class Score:
         self.direction = (100, HEIGHT - 50)
 
     def update(self, screen: pg.Surface):
+        """
+        現在のスコアに更新し、スクリーンにbiltする
+        """
         self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
         screen.blit(self.img, self.direction)
         
 class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
     def __init__(self, bomb: Bomb):
+        """
+        引数に基づき爆発エフェクトの画像Surfaceを作成
+        imgsには普通のexplosion.gifと反転した同じ物の2つが入っている
+        """
         img = pg.image.load("fig/explosion.gif")
         self.imgs = [img, pg.transform.flip(img, True, True)]
         self.rct = self.imgs[0].get_rect()
@@ -186,6 +202,9 @@ class Explosion:
         self.life = 30
 
     def update(self, screen: pg.Surface):
+        """
+        lifeを次第に少なくさせ、画像を一定時間で交互に切り替えてbilt
+        """
         self.life -= 1
         if(self.life > 0):
             screen.blit(self.imgs[self.life // 5 % 2], self.rct)
@@ -232,9 +251,9 @@ def main():
                         bird.change_img(6, screen)
                         score.score += 1
         bird.update(key_lst, screen)
-        bombs = [bomb for bomb in bombs if bomb is not None]
-        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
-        explosions = [explosion for explosion in explosions if explosion.life > 0]
+        bombs = [bomb for bomb in bombs if bomb is not None]  # bombsのリストを更新、中身がNoneのものは排除される
+        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]  # beamsのリストを更新、中身がNoneまたは外に出たものは排除される
+        explosions = [explosion for explosion in explosions if explosion.life > 0]  # explosionsのリストを更新、時間切れのものは排除される
         for beam in beams:
             if(check_bound(beam.rct) != (True, True)):
                 beam = None
